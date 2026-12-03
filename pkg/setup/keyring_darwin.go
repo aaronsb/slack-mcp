@@ -9,6 +9,10 @@ import (
 	"strings"
 )
 
+// chromeKDFIterations is the PBKDF2 iteration count Chrome uses on macOS to
+// derive the cookie key from the Keychain password (Linux uses 1).
+const chromeKDFIterations = 1003
+
 // getChromeSafeStorageKey retrieves Chrome's encryption password from the
 // macOS Keychain using the security command.
 func getChromeSafeStorageKey() (string, error) {

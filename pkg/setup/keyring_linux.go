@@ -8,6 +8,10 @@ import (
 	"strings"
 )
 
+// chromeKDFIterations is the PBKDF2 iteration count Chrome uses on Linux to
+// derive the cookie key from the keyring password (macOS uses 1003).
+const chromeKDFIterations = 1
+
 // getChromeSafeStorageKey retrieves Chrome's encryption password from the
 // system keyring. Chrome on Linux tries multiple backends in order:
 //

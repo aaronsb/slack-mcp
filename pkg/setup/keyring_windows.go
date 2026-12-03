@@ -6,6 +6,11 @@ import (
 	"fmt"
 )
 
+// chromeKDFIterations is unused on Windows, where Chrome encrypts cookies with
+// DPAPI and AES-GCM rather than a PBKDF2-derived key; it exists so the shared
+// code compiles.
+const chromeKDFIterations = 1
+
 // getChromeSafeStorageKey on Windows.
 // Chrome on Windows uses DPAPI (Data Protection API) which encrypts with
 // the user's login credentials — no separate password to retrieve.
