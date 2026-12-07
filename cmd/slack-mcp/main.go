@@ -67,9 +67,16 @@ func main() {
 	logSink = logsink.NewRedactingWriter(logOut)
 	log.SetOutput(logSink)
 
-	// .env may set only the allowlisted keys; anything else must come from
-	// the client environment. Stderr, because stdio logging goes to a file.
-	if err := loadDotEnv(".env", os.LookupEnv, os.Setenv); err != nil {
+	// .env is read only from the config directory and may set only the
+	// allowlisted keys; anything else must come from the client
+	// environment. A .env in the working directory belongs to the project
+	// the client started in: it is noted in the log only, never read.
+	// Refusals go to stderr too, because stdio logging goes to a file.
+	envPath := dotEnvPath()
+	if stray, ok := strayDotEnv(envPath); ok {
+		log.Printf("Ignoring %s: slack-mcp reads .env only from %s", stray, envPath)
+	}
+	if err := loadDotEnv(envPath, os.LookupEnv, os.Setenv); err != nil {
 		log.Print(err)
 		fmt.Fprintln(os.Stderr, "slack-mcp:", err)
 		exit(1)

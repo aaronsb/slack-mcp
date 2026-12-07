@@ -97,7 +97,7 @@ export SLACK_MCP_XOXD_TOKEN="xoxd-..."
 ./slack-mcp
 ```
 
-Settings come from the environment your MCP client config provides. A `.env` file in the working directory may set only `SLACK_MCP_PERSONALITY` and `SLACK_MCP_NO_BROWSER`, and never overrides a variable the environment already sets. If `.env` sets any other key the environment does not, the server refuses to start and names the key; set it in the client config instead.
+Settings come from the environment your MCP client config provides. The server reads one `.env` file, beside `config.json` at `$XDG_CONFIG_HOME/slack-mcp/.env` (default `~/.config/slack-mcp/.env`). It may set only `SLACK_MCP_PERSONALITY` and `SLACK_MCP_NO_BROWSER`, and never overrides a variable the environment already sets. If it sets any other key the environment does not, the server refuses to start and names the key; set it in the client config instead. A `.env` in the working directory, such as the project root your MCP client starts the server from, is never read; the log notes that it was ignored.
 
 ## Lifecycle
 

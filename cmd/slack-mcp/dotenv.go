@@ -4,11 +4,43 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
 	"github.com/joho/godotenv"
+
+	"github.com/aaronsb/slack-mcp/pkg/paths"
 )
+
+// dotEnvPath is the only .env the server and the CLI subcommands read:
+// beside config.json in the config directory (ADR-014, amended
+// 2026-12-07). XDG_CONFIG_HOME comes only from the client environment,
+// since .env cannot set it. A .env in the working directory belongs to
+// whichever project the client started the server in, and is never read.
+func dotEnvPath() string {
+	return filepath.Join(paths.ConfigDir(), ".env")
+}
+
+// strayDotEnv reports a .env in the working directory that is not the
+// one at configPath, so startup can log that it was ignored. It only
+// stats the file and never opens it.
+func strayDotEnv(configPath string) (string, bool) {
+	wd, err := os.Getwd()
+	if err != nil {
+		return "", false
+	}
+	local := filepath.Join(wd, ".env")
+	localInfo, err := os.Stat(local)
+	if err != nil {
+		return "", false
+	}
+	if configInfo, err := os.Stat(configPath); err == nil && os.SameFile(localInfo, configInfo) {
+		return "", false
+	}
+	return local, true
+}
 
 // dotEnvAllowed lists the only keys a .env file may set. Every other
 // setting comes from the environment the MCP client provides (ADR-014).
