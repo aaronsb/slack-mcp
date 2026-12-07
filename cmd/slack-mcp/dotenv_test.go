@@ -178,3 +178,53 @@ func TestLoadDotEnvRefusesExchangeDirOverride(t *testing.T) {
 		t.Fatalf("refused load still set %v", env)
 	}
 }
+
+// The server's .env lives beside config.json, under XDG_CONFIG_HOME.
+func TestDotEnvPathIsInConfigDir(t *testing.T) {
+	cfg := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", cfg)
+	if got, want := dotEnvPath(), filepath.Join(cfg, "slack-mcp", ".env"); got != want {
+		t.Fatalf("dotEnvPath() = %q, want %q", got, want)
+	}
+}
+
+func TestStrayDotEnvReportsWorkingDirectoryFile(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	wd := t.TempDir()
+	if err := os.WriteFile(filepath.Join(wd, ".env"), []byte("UNRELATED=1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(wd)
+	got, ok := strayDotEnv(dotEnvPath())
+	if !ok {
+		t.Fatal("want the working directory's .env reported")
+	}
+	if filepath.Base(got) != ".env" {
+		t.Fatalf("reported %q, want a .env path", got)
+	}
+}
+
+func TestStrayDotEnvQuietWithoutWorkingDirectoryFile(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Chdir(t.TempDir())
+	if got, ok := strayDotEnv(dotEnvPath()); ok {
+		t.Fatalf("reported %q with no .env in the working directory", got)
+	}
+}
+
+// Started from the config directory itself, the working directory's .env
+// is the server's own and is not reported as ignored.
+func TestStrayDotEnvQuietInConfigDir(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	path := dotEnvPath()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte("SLACK_MCP_PERSONALITY=bot\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(filepath.Dir(path))
+	if got, ok := strayDotEnv(path); ok {
+		t.Fatalf("reported the server's own .env %q as stray", got)
+	}
+}

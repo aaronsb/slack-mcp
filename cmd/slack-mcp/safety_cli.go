@@ -33,9 +33,10 @@ const safetyUsage = `usage:
   slack-mcp deny <id>`
 
 // runSafetyCommand runs a safety subcommand from main and returns the exit
-// code. The .env allowlist applies here as in the server (ADR-014).
+// code. The .env location and allowlist apply here as in the server
+// (ADR-014).
 func runSafetyCommand(args []string) int {
-	if err := loadDotEnv(".env", os.LookupEnv, os.Setenv); err != nil {
+	if err := loadDotEnv(dotEnvPath(), os.LookupEnv, os.Setenv); err != nil {
 		fmt.Fprintln(os.Stderr, "slack-mcp:", err)
 		return 1
 	}

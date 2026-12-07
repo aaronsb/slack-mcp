@@ -17,7 +17,7 @@ flowchart TD
     LogSetup -->|stdio| LogFile[Redirect logs to<br>~/.local/state/slack-mcp/slack-mcp.log<br>0600, or SLACK_MCP_LOG_FILE]
     LogSetup -->|sse| LogStdout[Keep logs on stderr]
 
-    LogFile --> DotEnv{".env sets only<br>PERSONALITY / NO_BROWSER<br>or keys already set?"}
+    LogFile --> DotEnv{"~/.config/slack-mcp/.env sets only<br>PERSONALITY / NO_BROWSER<br>or keys already set?<br>(working-dir .env ignored)"}
     LogStdout --> DotEnv
 
     DotEnv -->|no| Refuse([Exit 1, naming the keys])

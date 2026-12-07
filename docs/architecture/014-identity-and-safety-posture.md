@@ -17,6 +17,9 @@ Amended 2026-10-01 (implementation): the strike lock persists across a
 posture change, and the CLI's proxy and CA behavior is fixed. Under
 Safety posture and `.env` may set only an allowlist.
 
+Amended 2026-12-07: `.env` is read from the config directory, never the
+working directory.
+
 ## Context
 
 Everything this server posts is attributed to the account whose session
@@ -251,3 +254,28 @@ guard reopens the route in Context.
 - ADR-009: `say` and its description, which carry the identity wording.
 - `SLACK_MCP_DEPLOYMENT` in `pkg/lifecycle`: the declared-not-detected
   rule and the refusal on an unknown value.
+
+## Amendment (2026-12-07): where `.env` is read
+
+The server read `.env` from its working directory. An MCP client that
+starts the server from a project root hands it that project's `.env`,
+which holds the project's own keys. The allowlist refused them and the
+server exited before the handshake, so every project with a `.env`
+stopped the server from starting. It also meant the server parsed a
+file belonging to whichever project it started in, and an agent can
+write to almost any working directory.
+
+The server and the CLI subcommands of ADR-013 now read `.env` only from
+`$XDG_CONFIG_HOME/slack-mcp/.env` (default `~/.config/slack-mcp/.env`),
+beside `config.json`. The allowlist applies unchanged. `XDG_CONFIG_HOME`
+comes only from the client environment, since `.env` cannot set it. A
+`.env` in the working directory is never opened; when one exists, the
+log notes that it was ignored.
+
+Not beside the executable: an npm install replaces the binary's
+directory on every upgrade, and the directory holding a binary is often
+more writable than a 0700 config directory.
+
+An operator who kept `SLACK_MCP_PERSONALITY` or `SLACK_MCP_NO_BROWSER`
+in a project's `.env` moves it to the config directory. An operator who
+runs one account per `XDG_CONFIG_HOME` gets a `.env` per account.
